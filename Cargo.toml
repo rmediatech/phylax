@@ -13,8 +13,10 @@ categories = ["web-programming", "network-programming", "cryptography"]
 [features]
 default = []
 abuse-reporting = ["dep:reqwest", "dep:async-trait", "dep:tracing"]
+telemetry = ["dep:sovereign-telemetry"]
 cli = [
     "abuse-reporting",
+    "telemetry",
     "dep:clap",
     "dep:axum",
     "dep:tower-http",
@@ -37,7 +39,8 @@ parking_lot = "0.12"
 thiserror = "1.0"
 tokio = { version = "1.38", features = ["sync", "time", "rt", "net", "io-util", "macros"] }
 
-# Optional Dependencies for Collaborative Abuse Reporting
+# Optional Dependencies for Collaborative Abuse Reporting & Unified Telemetry
+sovereign-telemetry = { path = "../sovereign-telemetry", optional = true }
 reqwest = { version = "0.12", optional = true, default-features = false, features = ["json", "rustls-tls", "stream"] }
 async-trait = { version = "0.1", optional = true }
 tracing = { version = "0.1", optional = true }

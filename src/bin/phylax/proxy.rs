@@ -8,6 +8,9 @@ use axum::http::{Method, StatusCode, Uri};
 use axum::response::{IntoResponse, Response};
 use phylax::mirage::MirageEngine;
 use phylax::pipeline::{DenialReason, PhylaxPipeline, PhylaxRequest, ShieldVerdict};
+use sovereign_telemetry::{
+    classify_asset, classify_os, RetentionTier, Severity, TelemetryEngine, TelemetryEvent,
+};
 use std::net::SocketAddr;
 use std::sync::Arc;
 use std::time::{Instant, SystemTime, UNIX_EPOCH};
@@ -19,6 +22,7 @@ pub struct ProxyState {
     pub http_client: reqwest::Client,
     pub upstream: String,
     pub start_time: Instant,
+    pub telemetry: Option<Arc<TelemetryEngine>>,
 }
 
 pub async fn handle_challenge(State(state): State<ProxyState>) -> impl IntoResponse {
@@ -44,12 +48,14 @@ pub async fn handle_healthz(State(state): State<ProxyState>) -> impl IntoRespons
 pub async fn handle_status(State(state): State<ProxyState>) -> impl IntoResponse {
     let now_ms = current_timestamp_ms();
     let report = state.pipeline.run_maintenance(now_ms);
+    let telemetry_count = state.telemetry.as_ref().map(|t| t.ring.len()).unwrap_or(0);
     (
         StatusCode::OK,
         axum::Json(serde_json::json!({
             "maintenance_report": report,
             "active_quarantined_subnets": state.pipeline.quarantine().active_bans_count(),
             "active_pow_records": state.pipeline.adaptive_pow().tracked_ips_count(),
+            "telemetry_ring_events": telemetry_count,
             "uptime_seconds": state.start_time.elapsed().as_secs()
         })),
     )
@@ -115,6 +121,8 @@ pub async fn handle_proxy(
 
     let target_uri = uri.path();
     let http_method = method.as_str();
+    let user_agent = headers.get("user-agent").and_then(|v| v.to_str().ok());
+    let req_started = Instant::now();
 
     let req = PhylaxRequest {
         client_ip: &client_ip,
@@ -125,7 +133,7 @@ pub async fn handle_proxy(
         email: None,
         target_uri: Some(target_uri),
         http_method: Some(http_method),
-        user_agent: headers.get("user-agent").and_then(|v| v.to_str().ok()),
+        user_agent,
         sibling_proof: phylax::sibling::SiblingProof::extract_from_headers(|k| {
             headers.get(k).and_then(|v| v.to_str().ok())
         }),
@@ -139,6 +147,36 @@ pub async fn handle_proxy(
     };
 
     if let ShieldVerdict::Deny(reason) = verdict {
+        if let Some(ref sst) = state.telemetry {
+            let ns = if matches!(reason, DenialReason::DecoyUriTrapped { .. }) {
+                "waf.mirage"
+            } else {
+                "waf.block"
+            };
+            let trace_id = format!("phx-{}", now_ms);
+            let span_id = format!("{:x}", rand_nonce());
+            let action = format!("{} {}", http_method, target_uri);
+            let meta = serde_json::json!({
+                "os": classify_os(user_agent.unwrap_or("")),
+                "reason": reason.public_message(),
+                "asset_class": classify_asset(target_uri),
+            })
+            .to_string();
+            let ev = TelemetryEvent::new(
+                "phylax",
+                ns,
+                "edge",
+                &trace_id,
+                &span_id,
+                &action,
+                Severity::Warn,
+                RetentionTier::Forensic,
+            )
+            .with_actor(&client_ip)
+            .with_timing(Some(403), req_started.elapsed().as_nanos() as u64)
+            .with_metadata(&meta);
+            sst.record(ev);
+        }
         if let DenialReason::DecoyUriTrapped { ref category, .. } = reason {
             if state.mirage.config().enabled {
                 let cat = phylax::decoy_uri::DecoyCategory::from_name(category);
