@@ -11,106 +11,23 @@ pub const MAX_SANITIZED_FIELD_LEN: usize = 1024;
 /// and unprintable ASCII/Unicode control characters from a single-line string.
 /// Replaces `\r`, `\n`, and `\t` with spaces to prevent log line forging.
 pub fn scrub_ansi_and_control(input: &str) -> String {
-    scrub_internal(input, false, MAX_SANITIZED_FIELD_LEN)
+    sovereign_sanitize::scrub_ansi_bounded(input, false, MAX_SANITIZED_FIELD_LEN)
 }
 
 /// Scrubs raw ANSI escape sequences and unprintable control characters while preserving
 /// newline (`\n`) characters for structured multi-line forensic notes.
 pub fn scrub_multiline_text(input: &str, max_len: usize) -> String {
-    scrub_internal(input, true, max_len)
-}
-
-fn scrub_internal(input: &str, allow_newlines: bool, max_len: usize) -> String {
-    let mut out = String::with_capacity(input.len().min(max_len));
-    let mut chars = input.chars().peekable();
-
-    while let Some(ch) = chars.next() {
-        if out.len() >= max_len {
-            break;
-        }
-
-        // Detect ESC (\x1b) or C1 CSI (\u{009b})
-        if ch == '\x1b' || ch == '\u{009b}' {
-            if ch == '\x1b' {
-                match chars.peek().copied() {
-                    Some('[') => {
-                        chars.next(); // consume '['
-                                      // CSI sequence: consume parameter/intermediate bytes until final byte (0x40..=0x7E)
-                        while let Some(&c) = chars.peek() {
-                            chars.next();
-                            if ('\x40'..='\x7e').contains(&c) {
-                                break;
-                            }
-                        }
-                    }
-                    Some(']') => {
-                        chars.next(); // consume ']'
-                                      // OSC sequence: consume until BEL (\x07) or ST (\x1b\\)
-                        while let Some(c) = chars.next() {
-                            if c == '\x07' {
-                                break;
-                            }
-                            if c == '\x1b' && chars.peek() == Some(&'\\') {
-                                chars.next();
-                                break;
-                            }
-                        }
-                    }
-                    Some(c) if ('\x20'..='\x7e').contains(&c) => {
-                        chars.next(); // consume 2-byte escape sequence
-                    }
-                    _ => {}
-                }
-            } else {
-                // C1 CSI (\u{009b}): consume until final byte
-                while let Some(&c) = chars.peek() {
-                    chars.next();
-                    if ('\x40'..='\x7e').contains(&c) {
-                        break;
-                    }
-                }
-            }
-            continue;
-        }
-
-        if allow_newlines && ch == '\n' {
-            out.push('\n');
-            continue;
-        }
-
-        if ch == '\r' || ch == '\n' || ch == '\t' {
-            out.push(' ');
-            continue;
-        }
-
-        if ch.is_control() {
-            continue;
-        }
-
-        out.push(ch);
-    }
-
-    out
+    sovereign_sanitize::scrub_ansi_bounded(input, true, max_len)
 }
 
 /// Neutralizes spreadsheet and CSV formula injection payloads (`=`, `+`, `-`, `@`, `\t`, `\r`).
-/// First checks the raw leading characters (before control-char conversion) as well as the
-/// sanitized string, prepending a single quote (`'`) if any dangerous trigger is present.
 pub fn neutralize_formula_injection(input: &str) -> String {
     let raw_trimmed = input.trim_start_matches(' ');
-    let raw_starts_with_tab_or_cr = raw_trimmed.starts_with('\t') || raw_trimmed.starts_with('\r');
-
+    let raw_tab_or_cr = raw_trimmed.starts_with('\t') || raw_trimmed.starts_with('\r');
     let cleaned = scrub_ansi_and_control(input);
     let trimmed = cleaned.trim_start();
-
-    let needs_prefix = raw_starts_with_tab_or_cr
-        || trimmed.starts_with('=')
-        || trimmed.starts_with('+')
-        || trimmed.starts_with('-')
-        || trimmed.starts_with('@');
-
-    if needs_prefix {
-        format!("'{}", cleaned)
+    if raw_tab_or_cr || trimmed.starts_with(['=', '+', '-', '@']) {
+        format!("'{cleaned}")
     } else {
         cleaned
     }
