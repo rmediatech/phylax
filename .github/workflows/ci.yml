@@ -23,6 +23,9 @@ jobs:
       - name: Checkout sovereign-telemetry dependency
         shell: bash
         run: "[ -d ../sovereign-telemetry ] || git clone --depth 1 https://github.com/rmediatech/sovereign-telemetry.git ../sovereign-telemetry"
+      - name: Checkout sovereign-sanitize dependency
+        shell: bash
+        run: "[ -d ../sovereign-sanitize ] || git clone --depth 1 https://github.com/rmediatech/sovereign-sanitize.git ../sovereign-sanitize"
       - name: Install Rust ${{ matrix.rust }}
         uses: dtolnay/rust-toolchain@master
         with:
