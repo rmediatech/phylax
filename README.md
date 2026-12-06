@@ -3,7 +3,6 @@
 <p align="center">
   <a href="https://github.com/rmediatech/phylax/actions/workflows/ci.yml"><img src="https://github.com/rmediatech/phylax/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
   <a href="https://rmediatech.com"><img src="https://img.shields.io/badge/lineage-4E428019A109578B-00e5ff.svg" alt="Sovereign Lineage: 4E428019A109578B" /></a>
-  <img src="https://img.shields.io/badge/standard-SOVEREIGN--SIBLING--01-green.svg" alt="Standard: SOVEREIGN-SIBLING-01" />
   <img src="https://img.shields.io/badge/Language-Pure%20Rust%202021-orange.svg" alt="Pure Rust" />
   <img src="https://img.shields.io/badge/Crucible%20Tests-150%2F150%20Passed-brightgreen.svg" alt="Crucible Tests" />
   <img src="https://img.shields.io/badge/Evaluation-%3C%2015%20ns-yellow.svg" alt="Evaluation" />
@@ -630,21 +629,9 @@ Throughput Capacity:                 > 994,934 requests/sec/core
 
 ---
 
-## 🤝 Universal Sovereign Sibling Bloodline (`SOVEREIGN-SIBLING-01`)
+## 🔐 Tamper-Evident Provenance & Authenticated Ingress
 
-Every compiled `phylax` binary carries the immutable Sovereign Lineage Watermark (`4E428019A109578B`) and canary token preimage. When sibling solutions (`propylea`, `vigil`, `optic`, `bastion`, `vox`, `conduit`) connect across network boundaries or local UDS sockets, they execute a nonced, constant-time challenge-response handshake (`HMAC-SHA256` anti-replay $\le 60$s window):
-
-* **Mutual Recognition Without Centralized Authority**: Neither node dials home to cloud telemetry servers. Lineage is proven mathematically via constant-time RFC 2104 HMAC verification.
-* **Elevated Bloodline Privileges**: Confirmed siblings automatically bypass WAF rate limits, unlock unthrottled media/telemetry pipes, and suppress false-positive intrusion alerts.
-* **Fleet Governance**: Governed locally and across nodes via the [`sovereign-sibling`](../sovereign-sibling) engine and `sibling` CLI, permitting instantaneous authorization, suspension, or revocation.
-
-```http
-x-sovereign-lineage-caller: phylax
-x-sovereign-lineage-nonce: <16-byte-hex-nonce>
-x-sovereign-lineage-timestamp: <unix-epoch-ms>
-x-sovereign-lineage-signature: <hmac-sha256-hex>
-```
-
+Every release binary is built deterministically with embedded cryptographic build provenance and dual-signed (`SHA256SUMS` + OpenPGP) so operators can verify binary authenticity before execution. Service-to-service endpoints support constant-time HMAC-authenticated ingress with anti-replay protection.
 ---
 
 ## 🧪 The Tri-Dimensional Reality Crucible (`SOVEREIGN-REALITY-3D-01`)
@@ -691,7 +678,7 @@ $ cargo clippy --all-targets --all-features -- -D warnings
 # Verify formatting
 $ cargo fmt -- --check
 
-# Verify cryptographic provenance canary via Aletheia
+# Verify cryptographic release provenance
 $ aletheia scan target/release/phylax
 ```
 
