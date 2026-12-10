@@ -10,7 +10,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 * **`[Build & Provenance]` Multi-OS Windows Release & Public Dependency Parity**:
   - *Root Cause Dissection*: `phylax` depends on `sovereign-sanitize` via sibling workspace path, which previously blocked clean `git clone` / GitHub Actions CI builds when `sovereign-sanitize` was private, and Windows operators lacked a pre-compiled `x86_64` binary.
   - *Resolution*: Published `rmediatech/sovereign-sanitize` publicly alongside `sovereign-telemetry`, wired it into `.github/workflows/ci.yml`, ran `cargo fmt` + `cargo clippy --all-targets --all-features -- -D warnings`, and published GPG-signed `phylax-0.7.1-x86_64-pc-windows-gnu.exe`.
-  - *Empirical Verification*: Verified clean-room on `xua` (Debian) proxying `127.0.0.1:18080` (`GET /` → `200`, `/_phylax/challenge` PoW token issuance, honeypot `POST` → `403`).
+  - *Empirical Verification*: Verified clean-room on Debian Linux proxying `127.0.0.1:18080` (`GET /` → `200`, `/_phylax/challenge` PoW token issuance, honeypot `POST` → `403`).
 
 ---
 
