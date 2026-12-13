@@ -6,6 +6,7 @@
 
 mod audit;
 mod commands;
+mod inspect;
 mod proxy;
 mod serve;
 

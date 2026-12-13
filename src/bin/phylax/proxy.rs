@@ -71,51 +71,32 @@ pub async fn handle_proxy(
 ) -> Response {
     let now_ms = current_timestamp_ms();
 
-    let client_ip = headers
-        .get("x-forwarded-for")
-        .and_then(|v| v.to_str().ok())
-        .and_then(|s| s.split(',').next())
-        .map(|s| s.trim().to_string())
-        .unwrap_or_else(|| addr.ip().to_string());
+    let client_ip = if addr.ip().is_loopback() {
+        headers
+            .get("x-forwarded-for")
+            .and_then(|v| v.to_str().ok())
+            .and_then(|s| s.split(',').next())
+            .map(|s| s.trim().to_string())
+            .filter(|s| s.parse::<std::net::IpAddr>().is_ok())
+            .unwrap_or_else(|| addr.ip().to_string())
+    } else {
+        addr.ip().to_string()
+    };
 
     let mut submitted_fields = Vec::new();
     let mut timing_token = None;
     let mut pow_challenge = None;
     let mut pow_nonce = None;
 
-    if let Some(query_str) = uri.query() {
-        for pair in query_str.split('&') {
-            if let Some((k, v)) = pair.split_once('=') {
-                if k == "timing_token" || k == "phylax_timing" {
-                    timing_token = Some(v.to_string());
-                } else if k == "pow_challenge" || k == "phylax_challenge" {
-                    pow_challenge = Some(v.to_string());
-                } else if k == "pow_nonce" || k == "phylax_nonce" {
-                    pow_nonce = v.parse::<u64>().ok();
-                } else {
-                    submitted_fields.push((k.to_string(), v.to_string()));
-                }
-            }
-        }
-    }
-
-    if let Ok(json) = serde_json::from_slice::<serde_json::Value>(&body) {
-        if let Some(obj) = json.as_object() {
-            for (k, v) in obj {
-                let v_str = match v {
-                    serde_json::Value::String(s) => s.clone(),
-                    other => other.to_string(),
-                };
-                if k == "timing_token" || k == "phylax_timing" {
-                    timing_token = Some(v_str);
-                } else if k == "pow_challenge" || k == "phylax_challenge" {
-                    pow_challenge = Some(v_str);
-                } else if k == "pow_nonce" || k == "phylax_nonce" {
-                    pow_nonce = v_str.parse::<u64>().ok();
-                } else {
-                    submitted_fields.push((k.clone(), v_str));
-                }
-            }
+    for (k, v) in crate::inspect::extract_fields(&uri, &headers, &body) {
+        if k == "timing_token" || k == "phylax_timing" {
+            timing_token = Some(v);
+        } else if k == "pow_challenge" || k == "phylax_challenge" {
+            pow_challenge = Some(v);
+        } else if k == "pow_nonce" || k == "phylax_nonce" {
+            pow_nonce = v.parse::<u64>().ok();
+        } else {
+            submitted_fields.push((k, v));
         }
     }
 
@@ -222,6 +203,12 @@ pub async fn handle_proxy(
             .into_response();
     }
 
+    if !matches!(verdict, ShieldVerdict::AllowSibling { .. }) {
+        if let Some(blocked_resp) = crate::inspect::inspect_l7(&uri, user_agent, &submitted_fields) {
+            return blocked_resp;
+        }
+    }
+
     let upstream_url = format!(
         "{}{}",
         state.upstream,
@@ -234,7 +221,18 @@ pub async fn handle_proxy(
         let name_str = name.as_str().to_lowercase();
         if !matches!(
             name_str.as_str(),
-            "host" | "connection" | "keep-alive" | "transfer-encoding"
+            "host"
+                | "connection"
+                | "keep-alive"
+                | "transfer-encoding"
+                | "x-original-url"
+                | "x-rewrite-url"
+                | "x-forwarded-host"
+                | "forwarded"
+                | "proxy-authorization"
+                | "te"
+                | "trailer"
+                | "upgrade"
         ) {
             forward_req = forward_req.header(name.clone(), val.clone());
         }
@@ -268,8 +266,7 @@ pub async fn handle_proxy(
             (
                 StatusCode::BAD_GATEWAY,
                 axum::Json(serde_json::json!({
-                    "error": "Upstream service unreachable",
-                    "target": upstream_url
+                    "error": "Upstream service unreachable"
                 })),
             )
                 .into_response()
