@@ -4,6 +4,11 @@ All notable changes, defense layer releases, and architectural milestones for **
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+
+## [0.7.2] - 2026-12-17
+
+- **Sovereign PAL Integration:** Added zero-shell-out host_surface_snapshot() backed by sovereign-pal.
+
 ## [0.7.1] - 2026-12-04 (Public Source Parity, Windows Cross-Build & Clean-Room Verification)
 
 ### 🌟 Added & Fortified

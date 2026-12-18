@@ -5,7 +5,7 @@
   <img src="https://img.shields.io/badge/Language-Pure%20Rust%202021-orange.svg" alt="Pure Rust" />
   <img src="https://img.shields.io/badge/Crucible%20Tests-150%2F150%20Passed-brightgreen.svg" alt="Crucible Tests" />
   <img src="https://img.shields.io/badge/Evaluation-%3C%2015%20ns-yellow.svg" alt="Evaluation" />
-  <a href="https://github.com/rmediatech/phylax/releases/tag/v0.7.1"><img src="https://img.shields.io/badge/Release-v0.7.1-green.svg" alt="Release" /></a>
+  <a href="https://github.com/rmediatech/phylax/releases/tag/v0.7.2"><img src="https://img.shields.io/badge/Release-v0.7.2-green.svg" alt="Release" /></a>
   <img src="https://img.shields.io/badge/Platform-Linux%20%7C%20Windows-blue.svg" alt="Platform: Linux | Windows" />
   <img src="https://img.shields.io/badge/Arch-x86__64-blueviolet.svg" alt="Arch: x86_64" />
   <a href="LICENSE-MIT"><img src="https://img.shields.io/badge/License-MIT%20OR%20Apache--2.0-blueviolet.svg" alt="License" /></a>
@@ -170,21 +170,21 @@ flowchart LR
 
 ---
 
-## Pre-Built Sovereign Binaries (`v0.7.1`)
+## Pre-Built Sovereign Binaries (`v0.7.2`)
 
 Single standalone binaries compiled with zero cloud tracking and zero external dependencies. Verified with OpenPGP detached signatures (`SOVEREIGN-SIGN-01`):
 
 | Operating System | Architecture | Target Triplet | Pre-Built Archive | Detached Signature | SHA-256 Digest |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Linux (Static Musl)** | `x86_64` | `x86_64-unknown-linux-musl` | [**`phylax-v0.7.1-...-musl.tar.gz`**](https://github.com/rmediatech/phylax/releases/download/v0.7.1/phylax-v0.7.1-x86_64-unknown-linux-musl.tar.gz) | [`.asc`](https://github.com/rmediatech/phylax/releases/download/v0.7.1/phylax-v0.7.1-x86_64-unknown-linux-musl.tar.gz.asc) | [`.sha256`](https://github.com/rmediatech/phylax/releases/download/v0.7.1/phylax-v0.7.1-x86_64-unknown-linux-musl.tar.gz.sha256) |
-| **Linux (glibc)** | `x86_64` | `x86_64-unknown-linux-gnu` | [**`phylax-v0.7.1-...-gnu.tar.gz`**](https://github.com/rmediatech/phylax/releases/download/v0.7.1/phylax-v0.7.1-x86_64-unknown-linux-gnu.tar.gz) | [`.asc`](https://github.com/rmediatech/phylax/releases/download/v0.7.1/phylax-v0.7.1-x86_64-unknown-linux-gnu.tar.gz.asc) | [`.sha256`](https://github.com/rmediatech/phylax/releases/download/v0.7.1/phylax-v0.7.1-x86_64-unknown-linux-gnu.tar.gz.sha256) |
-| **Linux (ARM64)** | `aarch64` | `aarch64-unknown-linux-gnu` | [**`phylax-v0.7.1-...-aarch64.tar.gz`**](https://github.com/rmediatech/phylax/releases/download/v0.7.1/phylax-v0.7.1-aarch64-unknown-linux-gnu.tar.gz) | [`.asc`](https://github.com/rmediatech/phylax/releases/download/v0.7.1/phylax-v0.7.1-aarch64-unknown-linux-gnu.tar.gz.asc) | [`.sha256`](https://github.com/rmediatech/phylax/releases/download/v0.7.1/phylax-v0.7.1-aarch64-unknown-linux-gnu.tar.gz.sha256) |
-| **Windows** | `x86_64` | `x86_64-pc-windows-msvc` | [**`phylax-v0.7.1-...-windows.zip`**](https://github.com/rmediatech/phylax/releases/download/v0.7.1/phylax-v0.7.1-x86_64-pc-windows-msvc.zip) | [`.asc`](https://github.com/rmediatech/phylax/releases/download/v0.7.1/phylax-v0.7.1-x86_64-pc-windows-msvc.zip.asc) | [`.sha256`](https://github.com/rmediatech/phylax/releases/download/v0.7.1/phylax-v0.7.1-x86_64-pc-windows-msvc.zip.sha256) |
+| **Linux (Static Musl)** | `x86_64` | `x86_64-unknown-linux-musl` | [**`phylax-v0.7.2-...-musl.tar.gz`**](https://github.com/rmediatech/phylax/releases/download/v0.7.2/phylax-v0.7.2-x86_64-unknown-linux-musl.tar.gz) | [`.asc`](https://github.com/rmediatech/phylax/releases/download/v0.7.2/phylax-v0.7.2-x86_64-unknown-linux-musl.tar.gz.asc) | [`.sha256`](https://github.com/rmediatech/phylax/releases/download/v0.7.2/phylax-v0.7.2-x86_64-unknown-linux-musl.tar.gz.sha256) |
+| **Linux (glibc)** | `x86_64` | `x86_64-unknown-linux-gnu` | [**`phylax-v0.7.2-...-gnu.tar.gz`**](https://github.com/rmediatech/phylax/releases/download/v0.7.2/phylax-v0.7.2-x86_64-unknown-linux-gnu.tar.gz) | [`.asc`](https://github.com/rmediatech/phylax/releases/download/v0.7.2/phylax-v0.7.2-x86_64-unknown-linux-gnu.tar.gz.asc) | [`.sha256`](https://github.com/rmediatech/phylax/releases/download/v0.7.2/phylax-v0.7.2-x86_64-unknown-linux-gnu.tar.gz.sha256) |
+| **Linux (ARM64)** | `aarch64` | `aarch64-unknown-linux-gnu` | [**`phylax-v0.7.2-...-aarch64.tar.gz`**](https://github.com/rmediatech/phylax/releases/download/v0.7.2/phylax-v0.7.2-aarch64-unknown-linux-gnu.tar.gz) | [`.asc`](https://github.com/rmediatech/phylax/releases/download/v0.7.2/phylax-v0.7.2-aarch64-unknown-linux-gnu.tar.gz.asc) | [`.sha256`](https://github.com/rmediatech/phylax/releases/download/v0.7.2/phylax-v0.7.2-aarch64-unknown-linux-gnu.tar.gz.sha256) |
+| **Windows** | `x86_64` | `x86_64-pc-windows-msvc` | [**`phylax-v0.7.2-...-windows.zip`**](https://github.com/rmediatech/phylax/releases/download/v0.7.2/phylax-v0.7.2-x86_64-pc-windows-msvc.zip) | [`.asc`](https://github.com/rmediatech/phylax/releases/download/v0.7.2/phylax-v0.7.2-x86_64-pc-windows-msvc.zip.asc) | [`.sha256`](https://github.com/rmediatech/phylax/releases/download/v0.7.2/phylax-v0.7.2-x86_64-pc-windows-msvc.zip.sha256) |
 
 > **Platform Scope:** Pre-compiled binaries are provided for **Linux** and **Windows** only. **No pre-compiled macOS / OS X binaries exist** (build from source with `cargo build --release`).
 
 > 🔑 **Cryptographic Provenance Verification (`SOVEREIGN-SIGN-01`)**:  
-> All release archives and [`SHA256SUMS`](https://github.com/rmediatech/phylax/releases/download/v0.7.1/SHA256SUMS) manifests are cryptographically signed using the sovereign release key (`RMediaTech LLC <rick@rmediatech.com>`, Key ID: `4E428019A109578B`).  
+> All release archives and [`SHA256SUMS`](https://github.com/rmediatech/phylax/releases/download/v0.7.2/SHA256SUMS) manifests are cryptographically signed using the sovereign release key (`RMediaTech LLC <rick@rmediatech.com>`, Key ID: `4E428019A109578B`).  
 > Verify provenance: `curl -sSL https://raw.githubusercontent.com/rmediatech/phylax/main/SOVEREIGN_RELEASE_KEY.asc | gpg --import && gpg --verify SHA256SUMS.asc SHA256SUMS`
 
 ---
