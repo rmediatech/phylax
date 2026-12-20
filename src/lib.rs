@@ -32,6 +32,7 @@ pub mod decoy_uri;
 pub mod dist_guard;
 pub mod email_guard;
 pub mod honeypot;
+pub mod http_inspector;
 pub mod maintenance;
 pub mod mirage;
 pub mod payload_guard;
@@ -71,6 +72,7 @@ pub use decoy_uri::{DecoyCategory, DecoyUriConfig, DecoyUriSentinel, DecoyUriVer
 pub use dist_guard::{DistGuard, DistGuardConfig, DistVerdict};
 pub use email_guard::{EmailPatternGuard, EmailVerdict};
 pub use honeypot::{HoneypotValidator, HoneypotVerdict};
+pub use http_inspector::{HttpInspectionReport, HttpInspector, HttpThreat};
 pub use maintenance::{MaintenanceManager, MaintenanceReport};
 pub use mirage::{MirageConfig, MirageEngine, MiragePayload};
 pub use payload_guard::{AdversarialPayload, PayloadGuard};

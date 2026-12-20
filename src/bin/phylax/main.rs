@@ -9,6 +9,7 @@ mod commands;
 mod inspect;
 mod proxy;
 mod serve;
+mod serve_config;
 
 use audit::AuditSurfaceArgs;
 use clap::{Parser, Subcommand};

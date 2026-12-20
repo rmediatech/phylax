@@ -14,56 +14,8 @@ use std::net::SocketAddr;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
-#[rustfmt::skip]
-#[derive(serde::Deserialize, Debug, Default)]
-struct ServerConfigToml { listen: Option<String>, upstream: Option<String>, secret_key: Option<String> }
-
-#[rustfmt::skip]
-#[derive(serde::Deserialize, Debug, Default)]
-struct DefenseConfigToml {
-    honeypot_fields: Option<Vec<String>>, timing_min_ms: Option<u64>, pow_difficulty: Option<u8>,
-    pow_expiration_ms: Option<u64>, enable_tarpit: Option<bool>, max_concurrent_tarpits: Option<usize>,
-    enable_autonomous_quarantine: Option<bool>, quarantine_threshold: Option<u32>, quarantine_duration_ms: Option<u64>,
-    enable_mirage: Option<bool>,
-}
-
-#[rustfmt::skip]
-#[derive(serde::Deserialize, Debug, Default)]
-struct MaintenanceConfigToml { sweep_interval_s: Option<u64> }
-
-#[rustfmt::skip]
-#[derive(serde::Deserialize, Debug, Default)]
-struct AbuseReportingConfigToml {
-    enabled: Option<bool>, dry_run: Option<bool>, api_key: Option<String>,
-    webhook_url: Option<String>, webhook_auth: Option<String>, syslog_cef: Option<bool>,
-}
-
-#[rustfmt::skip]
-#[derive(serde::Deserialize, Debug, Default)]
-struct PhylaxConfigFile {
-    server: Option<ServerConfigToml>, defense: Option<DefenseConfigToml>,
-    maintenance: Option<MaintenanceConfigToml>, abuse_reporting: Option<AbuseReportingConfigToml>,
-}
-
-#[rustfmt::skip]
-#[derive(Args, Debug, Clone)]
-pub struct ServeArgs {
-    #[arg(short, long, env = "PHYLAX_CONFIG")] pub config: Option<std::path::PathBuf>,
-    #[arg(short, long)] pub upstream: Option<String>,
-    #[arg(short, long)] pub listen: Option<String>,
-    #[arg(long)] pub secret: Option<String>,
-    #[arg(long)] pub honeypot_fields: Option<String>,
-    #[arg(long)] pub timing_min_ms: Option<u64>,
-    #[arg(long)] pub pow_difficulty: Option<u8>,
-    #[arg(long, num_args(0..=1), default_missing_value = "true")] pub tarpit: Option<bool>,
-    #[arg(long, num_args(0..=1), default_missing_value = "true")] pub quarantine: Option<bool>,
-    #[arg(long, num_args(0..=1), default_missing_value = "true")] pub abuse_reporting: Option<bool>,
-    #[arg(long, env = "ABUSEIPDB_API_KEY")] pub abuseipdb_key: Option<String>,
-    #[arg(long, env = "PHYLAX_WEBHOOK_URL")] pub webhook_url: Option<String>,
-    #[arg(long, env = "PHYLAX_WEBHOOK_AUTH")] pub webhook_auth: Option<String>,
-    #[arg(long, num_args(0..=1), default_missing_value = "true", env = "PHYLAX_SYSLOG_CEF")] pub syslog_cef: Option<bool>,
-    #[arg(long)] pub maintenance_interval_s: Option<u64>,
-}
+use crate::serve_config::PhylaxConfigFile;
+pub use crate::serve_config::ServeArgs;
 
 pub async fn run_serve(args: ServeArgs) -> Result<(), Box<dyn std::error::Error>> {
     println!(

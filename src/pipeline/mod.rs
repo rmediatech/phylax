@@ -2,6 +2,7 @@
 //! Single Job: Chain all isolated defense layers into a unified, zero-overhead pipeline.
 
 pub mod builder;
+mod verifiers;
 pub mod types;
 pub use builder::ShieldPipelineBuilder;
 pub use types::{DenialReason, ShieldClientContext, ShieldRequest, ShieldVerdict};
@@ -263,47 +264,10 @@ impl ShieldPipeline {
             }
         }
 
-        let mut elapsed_timing_ms = None;
-        if require_timing {
-            let Some(token) = req.timing_token else {
-                return ShieldVerdict::Deny(DenialReason::MissingTimingToken);
-            };
-            match self.timing.verify_token(token, req.now_ms) {
-                TimingVerdict::Valid { elapsed_ms } => elapsed_timing_ms = Some(elapsed_ms),
-                TimingVerdict::TooFast { elapsed_ms, min_ms } => {
-                    return ShieldVerdict::Deny(DenialReason::SubmissionTooFast {
-                        elapsed_ms,
-                        min_ms,
-                    });
-                }
-                TimingVerdict::Expired { .. } => {
-                    return ShieldVerdict::Deny(DenialReason::SubmissionTimingExpired)
-                }
-                TimingVerdict::SignatureMismatch | TimingVerdict::Malformed => {
-                    return ShieldVerdict::Deny(DenialReason::TimingSignatureInvalid);
-                }
-            }
-        }
-
-        if require_pow {
-            let Some(token) = req.pow_challenge_token else {
-                return ShieldVerdict::Deny(DenialReason::MissingPowChallenge);
-            };
-            let Some(nonce) = req.pow_nonce else {
-                return ShieldVerdict::Deny(DenialReason::PowInvalidSolution);
-            };
-            match self.pow.verify_solution(token, nonce, req.now_ms) {
-                PowVerdict::Verified { .. } => {}
-                PowVerdict::InvalidSolution { .. } => {
-                    return ShieldVerdict::Deny(DenialReason::PowInvalidSolution)
-                }
-                PowVerdict::Expired { .. } => return ShieldVerdict::Deny(DenialReason::PowExpired),
-                PowVerdict::Replayed => return ShieldVerdict::Deny(DenialReason::PowReplayed),
-                PowVerdict::SignatureMismatch | PowVerdict::Malformed => {
-                    return ShieldVerdict::Deny(DenialReason::PowInvalidSolution);
-                }
-            }
-        }
+        let elapsed_timing_ms = match self.verify_timing_and_pow(req, require_timing, require_pow) {
+            Ok(ms) => ms,
+            Err(deny) => return deny,
+        };
 
         ShieldVerdict::Allow {
             canonical_email,
