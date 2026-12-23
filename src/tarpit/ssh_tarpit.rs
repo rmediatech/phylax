@@ -85,9 +85,15 @@ impl SshTarpitServer {
                     let max_lines = config.max_lines;
 
                     tokio::spawn(async move {
+                        struct ActiveGuard(Arc<AtomicUsize>);
+                        impl Drop for ActiveGuard {
+                            fn drop(&mut self) {
+                                self.0.fetch_sub(1, Ordering::SeqCst);
+                            }
+                        }
+                        let _active_guard = ActiveGuard(active_cloned);
                         let _guard = slot_guard;
                         Self::handle_client(stream, peer_addr, delay, max_lines).await;
-                        active_cloned.fetch_sub(1, Ordering::SeqCst);
                     });
                 }
                 _ = shutdown_rx.changed() => {

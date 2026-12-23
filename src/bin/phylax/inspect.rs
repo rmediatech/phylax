@@ -39,7 +39,7 @@ fn parse_form_pairs(raw: &str, out: &mut Vec<(String, String)>) {
 }
 
 fn collect_json_fields(prefix: &str, val: &serde_json::Value, out: &mut Vec<(String, String)>, depth: usize) {
-    if depth > 8 || out.len() > 256 {
+    if depth > 16 || out.len() >= 512 {
         return;
     }
     match val {
@@ -90,7 +90,7 @@ pub fn inspect_l7(
         if canon.is_evasion_attempt() {
             return Some(block_json(format!("Field '{k}': nested encoding evasion detected")));
         }
-        if let Err(err) = PayloadGuard::inspect(uri.path(), &canon.text) {
+        if let Err(err) = PayloadGuard::inspect_body_field(&canon.text) {
             return Some(block_json(format!("Field '{k}': {}", err.description())));
         }
         if let Some(det) = SqliTokenizer::inspect(&canon.text) {

@@ -110,6 +110,12 @@ impl PayloadGuard {
         Ok(())
     }
 
+    /// Inspect an HTTP request body field value (JSON string or form value) without applying
+    /// the 8 KB URI query-string length limit; callers bound total body size separately.
+    pub fn inspect_body_field(value: &str) -> Result<(), AdversarialPayload> {
+        Self::inspect_text(value, false)
+    }
+
     fn inspect_text(input: &str, is_path: bool) -> Result<(), AdversarialPayload> {
         if input.is_empty() {
             return Ok(());

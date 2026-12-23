@@ -63,15 +63,6 @@ impl InformantConfig {
                     .ok()
                     .map(|s| s.trim().to_string())
                     .filter(|s| !s.is_empty())
-            })
-            .or_else(|| {
-                // Fallback legacy development reference path
-                let home = std::env::var("HOME").ok()?;
-                let path = format!("{}/Documents/reference/abuse_ip_db/api-key.txt", home);
-                std::fs::read_to_string(path)
-                    .ok()
-                    .map(|s| s.trim().to_string())
-                    .filter(|s| !s.is_empty())
             });
 
         let webhook_url = std::env::var("PHYLAX_WEBHOOK_URL")

@@ -81,6 +81,19 @@ impl AutonomousQuarantine {
     /// Returns true if autonomous quarantine was activated.
     pub fn record_and_check(&self, ip: &str, now_ms: u64) -> bool {
         let mut infractions = self.ip_infractions.write();
+        if !infractions.contains_key(ip) && infractions.len() >= self.config.max_tracked_subnets {
+            let cutoff = now_ms.saturating_sub(self.config.quarantine_duration_ms);
+            infractions.retain(|_, (_, last_ts)| *last_ts > cutoff);
+            if infractions.len() >= self.config.max_tracked_subnets {
+                if let Some(oldest_key) = infractions
+                    .iter()
+                    .min_by_key(|(_, (_, ts))| *ts)
+                    .map(|(k, _)| k.clone())
+                {
+                    infractions.remove(&oldest_key);
+                }
+            }
+        }
         let entry = infractions.entry(ip.to_string()).or_insert((0, now_ms));
         entry.0 += 1;
         entry.1 = now_ms;
@@ -89,6 +102,18 @@ impl AutonomousQuarantine {
             if let Some(cidr_str) = Self::derive_quarantine_cidr(ip) {
                 if let Ok(net) = IpNet::from_str(&cidr_str) {
                     let mut bans = self.active_bans.write();
+                    if !bans.contains_key(&net) && bans.len() >= self.config.max_tracked_subnets {
+                        bans.retain(|_, exp| *exp > now_ms);
+                        if bans.len() >= self.config.max_tracked_subnets {
+                            if let Some(oldest_net) = bans
+                                .iter()
+                                .min_by_key(|(_, exp)| *exp)
+                                .map(|(k, _)| *k)
+                            {
+                                bans.remove(&oldest_net);
+                            }
+                        }
+                    }
                     bans.insert(net, now_ms + self.config.quarantine_duration_ms);
                     return true;
                 }

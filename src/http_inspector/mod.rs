@@ -226,7 +226,7 @@ impl HttpInspector {
 
     fn inspect_scalar_field(raw: &str, surface: &'static str) -> Result<(), HttpThreat> {
         let canon = Canonicalizer::canonicalize(raw);
-        PayloadGuard::inspect("/", &canon.text).map_err(HttpThreat::Payload)?;
+        PayloadGuard::inspect_body_field(&canon.text).map_err(HttpThreat::Payload)?;
         if let Some(det) = SqliTokenizer::inspect(&canon.text) {
             return Err(HttpThreat::SqlInjection {
                 pattern: format!("{:?}", det),

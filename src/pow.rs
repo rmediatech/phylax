@@ -174,11 +174,19 @@ impl PowEngine {
             return PowVerdict::InvalidSolution { hash_hex };
         }
 
-        // 5. Mark challenge seed as consumed (atomic insertion with capacity check)
+        // 5. Mark challenge seed as consumed (prune expired before evicting)
         {
             let mut consumed = self.consumed_seeds.write();
             if consumed.len() >= REPLAY_CACHE_CAPACITY {
-                consumed.clear(); // Safe eviction when cache fills up
+                let prefix = format!("{}:", now_ms / 1_000_000);
+                // Retain only seeds within recent buckets; if still full, drop oldest arbitrary subset
+                consumed.retain(|s| s.contains(&prefix));
+                if consumed.len() >= REPLAY_CACHE_CAPACITY {
+                    let to_remove: Vec<String> = consumed.iter().take(REPLAY_CACHE_CAPACITY / 4).cloned().collect();
+                    for k in to_remove {
+                        consumed.remove(&k);
+                    }
+                }
             }
             consumed.insert(seed.to_string());
         }

@@ -12,10 +12,10 @@ use crate::autonomous_quarantine::AutonomousQuarantine;
 use crate::decoy_uri::{DecoyUriSentinel, DecoyUriVerdict};
 use crate::email_guard::{EmailPatternGuard, EmailVerdict};
 use crate::honeypot::{HoneypotValidator, HoneypotVerdict};
-use crate::pow::{PowEngine, PowVerdict};
+use crate::pow::PowEngine;
 use crate::subnet_guard::{SubnetGuard, SubnetVerdict};
 use crate::tarpit::TarpitGovernor;
-use crate::timing::{TimingGuard, TimingVerdict};
+use crate::timing::TimingGuard;
 #[cfg(feature = "abuse-reporting")]
 use std::sync::Arc;
 

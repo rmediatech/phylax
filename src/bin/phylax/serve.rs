@@ -4,7 +4,6 @@
 use crate::proxy::{handle_challenge, handle_healthz, handle_proxy, handle_status, ProxyState};
 use axum::routing::{any, get};
 use axum::Router;
-use clap::Args;
 use phylax::adaptive_pow::AdaptivePowConfig;
 use phylax::autonomous_quarantine::QuarantineConfig;
 use phylax::mirage::{MirageConfig, MirageEngine};

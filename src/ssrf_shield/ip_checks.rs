@@ -118,7 +118,6 @@ pub fn classify_ipv6(v6: Ipv6Addr) -> SsrfVerdict {
 
 /// Inspects a URL string or query parameter value for SSRF schemes, internal hosts,
 /// and obfuscated numeric IP addresses (decimal integer, hex, octal).
-
 pub fn try_parse_obfuscated_ipv4(host: &str) -> Option<(Ipv4Addr, &'static str)> {
     // Case 1: Single 32-bit Hex integer `0x...`
     if let Some(hex_str) = host.strip_prefix("0x").or_else(|| host.strip_prefix("0X")) {

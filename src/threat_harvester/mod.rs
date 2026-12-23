@@ -9,7 +9,6 @@ pub use subnet::{categorize_candidate_heuristic, SubnetKey};
 
 use crate::decoy_uri::{DecoyCategory, DecoyUriSentinel};
 use parking_lot::RwLock;
-use serde::{Deserialize, Serialize};
 use std::collections::{HashMap, HashSet};
 use std::net::IpAddr;
 use std::sync::Arc;
