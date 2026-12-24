@@ -11,6 +11,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 * **Standalone public build**: Decoupled private internal crates so `phylax` builds and passes CI out of the box with only public dependencies (`sovereign-sanitize` + crates.io); `phylax serve` emits structured `tracing` block logs directly so you can wire in your own telemetry.
 * **PoW, quarantine & tarpit hardening**: Replaced full `consumed_seeds.clear()` with bucketed eviction so filling the replay cache never drops unexpired seeds; enforced `max_tracked_subnets` in `AutonomousQuarantine`; wrapped `TcpTarpitServer` / `SshTarpitServer` client counters in `Drop` guards so aborted tasks don't leak counts; replaced LCG nonce with SHA-256 CSPRNG.
 * **What we threw at it**: Subprocess E2E tests against `phylax` (`challenge`, `solve`, `check-ip`, `init`, `verify`, `serve` with `32 KB` JSON `200 OK` + SQLi/SSRF `403`), plus live Linux and Windows Server VM tests against `sqlmap` and traversal payloads.
+* **Live 5G cellular field telemetry (sanitized)**: Verified behind `propylea` edge TLS on real mobile-data failover (`edge.example.com`, `demo_token_2026`): `192 ms` authenticated telemetry poll (`200 OK`), `401` on forged tokens, and zero false-positive blocks on legitimate `132 KB` base64 optical payloads. Prebuilt dual-signed binaries (`4E428019A109578B`) plus optional `sovereign-telemetry` (`v0.2.1`) and `sovereign-ledger` (`v0.3.0`) CLI companions are available at `https://rmediatech.com/downloads`.
 
 ## [0.7.2] - 2026-12-17
 
