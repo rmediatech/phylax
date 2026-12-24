@@ -5,19 +5,12 @@ All notable changes, defense layer releases, and architectural milestones for **
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 
-## [0.7.3] - 2026-12-23 (Body-Field PayloadGuard Separation, PoW/Quarantine Bounds, Tarpit Drop Guards & Binary E2E Crucible)
+## [0.7.3] - 2026-12-23
 
-### 🛡️ Added & Fortified
-* **`[L7 Inspection]` `PayloadGuard::inspect_body_field` & `HttpInspector` / `phylax serve` Body Fix**:
-  - *Root Cause Dissection*: Both `HttpInspector::inspect_scalar_field` (`src/http_inspector/mod.rs`) and `phylax serve`'s `inspect_l7` (`src/bin/phylax/inspect.rs`) passed JSON/form body fields into `PayloadGuard::inspect(path, value)`, triggering the 8 KB `MAX_QUERY_LEN` URI-bomb rejection (`UriLengthBomb`) on legitimate large JSON fields (e.g. Base64 camera snaps).
-  - *Resolution*: Added `PayloadGuard::inspect_body_field(value)` (`src/payload_guard/mod.rs`) which preserves all raw/canonical/SQLi/SSRF checks without applying the 8 KB URI query cap, and raised `collect_json_fields` bounds to `depth <= 16` / `512` fields.
-* **`[Hardening]` PoW Replay Cache Pruning, Quarantine Capacity Bounds, Tarpit Drop Guards & Sanitization**:
-  - Replaced `PowEngine::consumed_seeds.clear()` (`src/pow.rs`) with bucketed retention + partial eviction so filling `REPLAY_CACHE_CAPACITY` never wipes unexpired PoW replay protection.
-  - Enforced `QuarantineConfig::max_tracked_subnets` (`src/autonomous_quarantine/mod.rs`) in `record_and_check` with expired-entry purging and oldest-entry eviction.
-  - Wrapped `TcpTarpitServer` & `SshTarpitServer` `active_clients` decrement in a `Drop` guard (`src/tarpit/{tcp_tarpit,ssh_tarpit}.rs`) so aborted tasks cannot leak client counts.
-  - Replaced LCG timestamp `rand_nonce()` (`src/bin/phylax/proxy.rs`) with SHA-256 CSPRNG hashing and removed the legacy local dev API-key fallback path (`src/abuse_reporting/config.rs`).
-* **`[Verification]` Compiled-Binary E2E Crucible (`tests/adversarial_phylax_binary_e2e_crucible_tdd.rs`)**:
-  - Added subprocess tests invoking `CARGO_BIN_EXE_phylax` (`challenge`, `solve`, `check-ip`, `init`, `verify`, and `serve` over real TCP/HTTP with PoW + timing + `32 KB` JSON `200 OK` + SQLi/SSRF `403`), PoW replay rejection, `max_tracked_subnets` cap, and real-socket `TcpTarpitServer` cleanup.
+* **Body-field vs. query-string inspection (`PayloadGuard::inspect_body_field`)**: Large JSON/form body fields (like base64 images) were hitting the 8 KB `MAX_QUERY_LEN` URI guard (`UriLengthBomb`) because `inspect_scalar_field` and `phylax serve`'s `inspect_l7` passed body fields through `PayloadGuard::inspect`. Separated body-field inspection so all SQLi/XSS/SSRF/encoding checks still run without false-positive URI length rejections, and raised `collect_json_fields` to `depth <= 16` / `512` fields.
+* **Standalone public build**: Decoupled private internal crates so `phylax` builds and passes CI out of the box with only public dependencies (`sovereign-sanitize` + crates.io); `phylax serve` emits structured `tracing` block logs directly so you can wire in your own telemetry.
+* **PoW, quarantine & tarpit hardening**: Replaced full `consumed_seeds.clear()` with bucketed eviction so filling the replay cache never drops unexpired seeds; enforced `max_tracked_subnets` in `AutonomousQuarantine`; wrapped `TcpTarpitServer` / `SshTarpitServer` client counters in `Drop` guards so aborted tasks don't leak counts; replaced LCG nonce with SHA-256 CSPRNG.
+* **What we threw at it**: Subprocess E2E tests against `phylax` (`challenge`, `solve`, `check-ip`, `init`, `verify`, `serve` with `32 KB` JSON `200 OK` + SQLi/SSRF `403`), plus live Linux and Windows Server VM tests against `sqlmap` and traversal payloads.
 
 ## [0.7.2] - 2026-12-17
 
