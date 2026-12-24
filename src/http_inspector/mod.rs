@@ -15,10 +15,18 @@ const MAX_BODY_INSPECT_BYTES: usize = 256 * 1024;
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum HttpThreat {
     Payload(AdversarialPayload),
-    SqlInjection { pattern: String, surface: &'static str },
-    Ssrf { reason: String, surface: &'static str },
+    SqlInjection {
+        pattern: String,
+        surface: &'static str,
+    },
+    Ssrf {
+        reason: String,
+        surface: &'static str,
+    },
     HttpSmuggling(&'static str),
-    HeaderInjection { header: String },
+    HeaderInjection {
+        header: String,
+    },
 }
 
 impl HttpThreat {
@@ -70,8 +78,7 @@ impl HttpInspector {
         let canon_path = Canonicalizer::canonicalize(path);
         let canon_query = Canonicalizer::canonicalize(raw_query);
 
-        PayloadGuard::inspect(&canon_path.text, &canon_query.text)
-            .map_err(HttpThreat::Payload)?;
+        PayloadGuard::inspect(&canon_path.text, &canon_query.text).map_err(HttpThreat::Payload)?;
 
         if let Some(det) = SqliTokenizer::inspect(&canon_query.text) {
             return Err(HttpThreat::SqlInjection {

@@ -182,7 +182,11 @@ impl PowEngine {
                 // Retain only seeds within recent buckets; if still full, drop oldest arbitrary subset
                 consumed.retain(|s| s.contains(&prefix));
                 if consumed.len() >= REPLAY_CACHE_CAPACITY {
-                    let to_remove: Vec<String> = consumed.iter().take(REPLAY_CACHE_CAPACITY / 4).cloned().collect();
+                    let to_remove: Vec<String> = consumed
+                        .iter()
+                        .take(REPLAY_CACHE_CAPACITY / 4)
+                        .cloned()
+                        .collect();
                     for k in to_remove {
                         consumed.remove(&k);
                     }

@@ -51,7 +51,11 @@ fn test_compiled_phylax_cli_subcommands() {
         .args(["challenge", "--difficulty", "8"])
         .output()
         .unwrap();
-    assert!(ch.status.success(), "challenge failed: {}", String::from_utf8_lossy(&ch.stderr));
+    assert!(
+        ch.status.success(),
+        "challenge failed: {}",
+        String::from_utf8_lossy(&ch.stderr)
+    );
     let ch_stdout = String::from_utf8_lossy(&ch.stdout);
     let seed = ch_stdout
         .lines()
@@ -63,7 +67,11 @@ fn test_compiled_phylax_cli_subcommands() {
         .args(["solve", "--seed", &seed, "--difficulty", "8"])
         .output()
         .unwrap();
-    assert!(sol.status.success(), "solve failed: {}", String::from_utf8_lossy(&sol.stderr));
+    assert!(
+        sol.status.success(),
+        "solve failed: {}",
+        String::from_utf8_lossy(&sol.stderr)
+    );
 
     // 2. check-ip (Tor exit node exits non-zero as blocked)
     let chk = Command::new(bin)
@@ -78,14 +86,19 @@ fn test_compiled_phylax_cli_subcommands() {
         .args(["init", "--output", cfg_path.to_str().unwrap()])
         .output()
         .unwrap();
-    assert!(init.status.success(), "init failed: {}", String::from_utf8_lossy(&init.stderr));
+    assert!(
+        init.status.success(),
+        "init failed: {}",
+        String::from_utf8_lossy(&init.stderr)
+    );
     assert!(cfg_path.exists());
 
-    let ver = Command::new(bin)
-        .args(["verify"])
-        .output()
-        .unwrap();
-    assert!(ver.status.success(), "verify failed: {}", String::from_utf8_lossy(&ver.stderr));
+    let ver = Command::new(bin).args(["verify"]).output().unwrap();
+    assert!(
+        ver.status.success(),
+        "verify failed: {}",
+        String::from_utf8_lossy(&ver.stderr)
+    );
 }
 
 #[tokio::test]
@@ -129,7 +142,10 @@ async fn test_compiled_phylax_serve_e2e_large_json_and_l7_blocking() {
 
     let base = format!("http://127.0.0.1:{listen_port}");
     for _ in 0..40 {
-        if TcpStream::connect(format!("127.0.0.1:{listen_port}")).await.is_ok() {
+        if TcpStream::connect(format!("127.0.0.1:{listen_port}"))
+            .await
+            .is_ok()
+        {
             break;
         }
         tokio::time::sleep(Duration::from_millis(50)).await;
@@ -141,15 +157,27 @@ async fn test_compiled_phylax_serve_e2e_large_json_and_l7_blocking() {
         .unwrap();
 
     // 1. Control endpoints
-    let hz = client.get(format!("{base}/_phylax/healthz")).send().await.unwrap();
+    let hz = client
+        .get(format!("{base}/_phylax/healthz"))
+        .send()
+        .await
+        .unwrap();
     assert_eq!(hz.status(), reqwest::StatusCode::OK);
-    let st = client.get(format!("{base}/_phylax/status")).send().await.unwrap();
+    let st = client
+        .get(format!("{base}/_phylax/status"))
+        .send()
+        .await
+        .unwrap();
     assert_eq!(st.status(), reqwest::StatusCode::OK);
 
     // 2. Large JSON body > 8 KB (must NOT trigger UriLengthBomb!) -> 200 OK
     // Note: phylax serve enables TimingGuard on POST by default; mint a challenge first if needed,
     // or verify response is NOT UriLengthBomb (and passes when timing_token is supplied).
-    let ch_res = client.get(format!("{base}/_phylax/challenge")).send().await.unwrap();
+    let ch_res = client
+        .get(format!("{base}/_phylax/challenge"))
+        .send()
+        .await
+        .unwrap();
     let ch_val: serde_json::Value = ch_res.json().await.unwrap();
     let timing_tok = ch_val["timing_token"].as_str().unwrap_or("");
     let pow_tok = ch_val["pow_challenge"].as_str().unwrap_or("");
@@ -173,7 +201,11 @@ async fn test_compiled_phylax_serve_e2e_large_json_and_l7_blocking() {
         .unwrap();
     let ok_status = ok_res.status();
     let ok_body = ok_res.text().await.unwrap();
-    assert_eq!(ok_status, reqwest::StatusCode::OK, "Expected 200 OK, got {ok_status}: {ok_body}");
+    assert_eq!(
+        ok_status,
+        reqwest::StatusCode::OK,
+        "Expected 200 OK, got {ok_status}: {ok_body}"
+    );
 
     // 3. SQLi & SSRF inside JSON -> 403 Forbidden
     let sqli_res = client
@@ -246,11 +278,22 @@ async fn test_tcp_tarpit_server_real_socket_and_cleanup() {
         let _ = srv_clone.run(rx).await;
     });
 
-    tokio::time::sleep(Duration::from_millis(50)).await;
+    let mut s = {
+        let mut conn = None;
+        for _ in 0..40 {
+            if let Ok(stream) = TcpStream::connect(addr).await {
+                conn = Some(stream);
+                break;
+            }
+            tokio::time::sleep(Duration::from_millis(25)).await;
+        }
+        conn.expect("tarpit server failed to bind in time")
+    };
     {
-        let mut s = TcpStream::connect(addr).await.unwrap();
         let mut buf = [0u8; 32];
-        let n = tokio::io::AsyncReadExt::read(&mut s, &mut buf).await.unwrap();
+        let n = tokio::io::AsyncReadExt::read(&mut s, &mut buf)
+            .await
+            .unwrap();
         assert!(n > 0);
     }
     for _ in 0..40 {

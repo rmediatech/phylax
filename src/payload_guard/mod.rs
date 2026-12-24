@@ -211,6 +211,5 @@ fn from_hex_digit(b: u8) -> Option<u8> {
     }
 }
 
-
 #[cfg(test)]
 mod tests;

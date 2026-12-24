@@ -143,20 +143,3 @@ pub mod prelude {
     pub use crate::toll_guard::TollGuard;
     pub use crate::turn_guard::TurnGuard;
 }
-
-/// Zero-shell-out host surface introspection powered by `sovereign-pal`.
-pub fn host_surface_snapshot() -> Result<
-    (
-        sovereign_pal::PalIdentity,
-        Vec<sovereign_pal::PalInterface>,
-        Vec<sovereign_pal::PalSocketEntry>,
-    ),
-    sovereign_pal::PalError,
-> {
-    use sovereign_pal::{native_pal, PalBackend, SocketProto};
-    let pal = native_pal();
-    let id = pal.identity()?;
-    let ifaces = pal.list_interfaces()?;
-    let tcp = pal.list_sockets(SocketProto::Tcp)?;
-    Ok((id, ifaces, tcp))
-}

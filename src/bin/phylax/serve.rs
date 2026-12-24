@@ -199,19 +199,13 @@ pub async fn run_serve(args: ServeArgs) -> Result<(), Box<dyn std::error::Error>
         .timeout(Duration::from_secs(30))
         .build()?;
 
-    let telemetry_db =
-        std::env::var("PHYLAX_TELEMETRY_DB").unwrap_or_else(|_| "phylax_telemetry.db".to_string());
-    let telemetry = sovereign_telemetry::TelemetryEngine::open(&telemetry_db, None, 2048)
-        .ok()
-        .map(Arc::new);
-
     let state = ProxyState {
         pipeline: pipeline.clone(),
         mirage,
         http_client,
         upstream: upstream.clone(),
         start_time: Instant::now(),
-        telemetry,
+        blocked_events: Arc::new(std::sync::atomic::AtomicU64::new(0)),
     };
 
     println!("  🛡️  Listen Socket:      {}", listen);

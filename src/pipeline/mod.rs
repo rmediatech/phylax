@@ -2,8 +2,8 @@
 //! Single Job: Chain all isolated defense layers into a unified, zero-overhead pipeline.
 
 pub mod builder;
-mod verifiers;
 pub mod types;
+mod verifiers;
 pub use builder::ShieldPipelineBuilder;
 pub use types::{DenialReason, ShieldClientContext, ShieldRequest, ShieldVerdict};
 

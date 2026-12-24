@@ -290,7 +290,6 @@ impl SqliTokenizer {
 
         count
     }
-
 }
 
 #[cfg(test)]

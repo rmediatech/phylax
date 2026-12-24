@@ -105,10 +105,8 @@ impl AutonomousQuarantine {
                     if !bans.contains_key(&net) && bans.len() >= self.config.max_tracked_subnets {
                         bans.retain(|_, exp| *exp > now_ms);
                         if bans.len() >= self.config.max_tracked_subnets {
-                            if let Some(oldest_net) = bans
-                                .iter()
-                                .min_by_key(|(_, exp)| *exp)
-                                .map(|(k, _)| *k)
+                            if let Some(oldest_net) =
+                                bans.iter().min_by_key(|(_, exp)| *exp).map(|(k, _)| *k)
                             {
                                 bans.remove(&oldest_net);
                             }
@@ -249,7 +247,6 @@ impl AutonomousQuarantine {
             .collect()
     }
 }
-
 
 #[cfg(test)]
 mod tests;

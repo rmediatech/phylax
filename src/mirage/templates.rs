@@ -1,7 +1,12 @@
 use super::{MirageEngine, MiragePayload};
 
 impl MirageEngine {
-    pub(super) fn build_env_mirage(&self, client_ip: &str, canary_id: &str, delay_ms: u64) -> MiragePayload {
+    pub(super) fn build_env_mirage(
+        &self,
+        client_ip: &str,
+        canary_id: &str,
+        delay_ms: u64,
+    ) -> MiragePayload {
         let aws_suffix = self
             .derive_canary_hex(client_ip, "aws_access_key", 16)
             .to_uppercase();

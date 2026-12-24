@@ -269,6 +269,5 @@ impl DecoyUriSentinel {
     }
 }
 
-
 #[cfg(test)]
 mod tests;

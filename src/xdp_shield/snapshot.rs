@@ -87,9 +87,9 @@ impl XdpWireShield {
             offset += 40;
             let key = BpfLpmKeyV4::from_le_bytes(kb)
                 .ok_or_else(|| io::Error::new(io::ErrorKind::InvalidData, "Invalid IPv4 prefix"))?;
-            let net = key
-                .to_ipv4_net()
-                .ok_or_else(|| io::Error::new(io::ErrorKind::InvalidData, "Invalid IPv4 network"))?;
+            let net = key.to_ipv4_net().ok_or_else(|| {
+                io::Error::new(io::ErrorKind::InvalidData, "Invalid IPv4 network")
+            })?;
             let val = BpfXdpBanValue::from_le_bytes(vb);
             if val.expires_at_ms > now_ms
                 && self.upsert_ban(
@@ -107,9 +107,9 @@ impl XdpWireShield {
             offset += 52;
             let key = BpfLpmKeyV6::from_le_bytes(kb)
                 .ok_or_else(|| io::Error::new(io::ErrorKind::InvalidData, "Invalid IPv6 prefix"))?;
-            let net = key
-                .to_ipv6_net()
-                .ok_or_else(|| io::Error::new(io::ErrorKind::InvalidData, "Invalid IPv6 network"))?;
+            let net = key.to_ipv6_net().ok_or_else(|| {
+                io::Error::new(io::ErrorKind::InvalidData, "Invalid IPv6 network")
+            })?;
             let val = BpfXdpBanValue::from_le_bytes(vb);
             if val.expires_at_ms > now_ms
                 && self.upsert_ban(

@@ -1,4 +1,4 @@
-use super::{SqliDetection, SqlTokenKind};
+use super::{SqlTokenKind, SqliDetection};
 
 pub(super) fn classify_word(word: &str, next_is_paren: bool) -> SqlTokenKind {
     if next_is_paren {
@@ -191,4 +191,3 @@ pub(super) fn evaluate_token_stream(stream: &[SqlTokenKind]) -> Option<SqliDetec
     }
     None
 }
-

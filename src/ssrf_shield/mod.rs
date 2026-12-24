@@ -62,9 +62,15 @@ impl SsrfShield {
 
     /// Evaluates a raw `IpAddr` (including IPv4-mapped IPv6 `::ffff:a.b.c.d`) in <5ns.
     #[inline]
-    pub fn classify_ip(ip: IpAddr) -> SsrfVerdict { ip_checks::classify_ip(ip) }
-    pub fn classify_ipv4(v4: Ipv4Addr) -> SsrfVerdict { ip_checks::classify_ipv4(v4) }
-    pub fn classify_ipv6(v6: Ipv6Addr) -> SsrfVerdict { ip_checks::classify_ipv6(v6) }
+    pub fn classify_ip(ip: IpAddr) -> SsrfVerdict {
+        ip_checks::classify_ip(ip)
+    }
+    pub fn classify_ipv4(v4: Ipv4Addr) -> SsrfVerdict {
+        ip_checks::classify_ipv4(v4)
+    }
+    pub fn classify_ipv6(v6: Ipv6Addr) -> SsrfVerdict {
+        ip_checks::classify_ipv6(v6)
+    }
     pub fn inspect_url_candidate(input: &str) -> SsrfVerdict {
         let lower = input.to_ascii_lowercase();
 
@@ -159,7 +165,9 @@ impl SsrfShield {
     /// - Single 32-bit integer: `2852039166` -> `169.254.169.254`, `2130706433` -> `127.0.0.1`
     /// - Single Hex integer: `0x7f000001` or `0xa9fea9fe`
     /// - Dotted Hex/Octal octets: `0177.0.0.1` or `0x7f.0.0.1`
-    pub fn try_parse_obfuscated_ipv4(host: &str) -> Option<(Ipv4Addr, &'static str)> { ip_checks::try_parse_obfuscated_ipv4(host) }
+    pub fn try_parse_obfuscated_ipv4(host: &str) -> Option<(Ipv4Addr, &'static str)> {
+        ip_checks::try_parse_obfuscated_ipv4(host)
+    }
     pub fn verify_and_pin_resolution(&self, host: &str, resolved_ip: IpAddr) -> SsrfVerdict {
         let ip_verdict = Self::classify_ip(resolved_ip);
         let key = host.to_ascii_lowercase();
@@ -185,7 +193,6 @@ impl SsrfShield {
         ip_verdict
     }
 }
-
 
 #[cfg(test)]
 mod tests;

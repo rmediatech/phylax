@@ -31,12 +31,8 @@ fn test_catches_cl_te_smuggling_and_crlf_headers() {
     );
     assert!(matches!(smuggle, Err(HttpThreat::HttpSmuggling(_))));
 
-    let crlf = HttpInspector::inspect_request(
-        "/",
-        "",
-        &[("X-Custom", "foo\r\nSet-Cookie: pwn=1")],
-        None,
-    );
+    let crlf =
+        HttpInspector::inspect_request("/", "", &[("X-Custom", "foo\r\nSet-Cookie: pwn=1")], None);
     assert!(matches!(crlf, Err(HttpThreat::HeaderInjection { .. })));
 }
 

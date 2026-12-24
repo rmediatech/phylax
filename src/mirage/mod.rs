@@ -168,5 +168,4 @@ impl MirageEngine {
             DecoyCategory::Custom => self.build_canary_trap_mirage(client_ip, &canary_id, delay_ms),
         }
     }
-
 }

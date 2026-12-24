@@ -17,7 +17,10 @@ pub fn extract_fields(uri: &Uri, headers: &HeaderMap, body: &[u8]) -> Vec<(Strin
     let is_form = headers
         .get("content-type")
         .and_then(|v| v.to_str().ok())
-        .is_some_and(|ct| ct.to_ascii_lowercase().contains("application/x-www-form-urlencoded"));
+        .is_some_and(|ct| {
+            ct.to_ascii_lowercase()
+                .contains("application/x-www-form-urlencoded")
+        });
     if is_form {
         if let Ok(s) = std::str::from_utf8(body) {
             parse_form_pairs(s, &mut fields);
@@ -31,14 +34,23 @@ pub fn extract_fields(uri: &Uri, headers: &HeaderMap, body: &[u8]) -> Vec<(Strin
 fn parse_form_pairs(raw: &str, out: &mut Vec<(String, String)>) {
     for pair in raw.split('&') {
         if let Some((k, v)) = pair.split_once('=') {
-            let k_clean = Canonicalizer::canonicalize(&k.replace('+', " ")).text.into_owned();
-            let v_clean = Canonicalizer::canonicalize(&v.replace('+', " ")).text.into_owned();
+            let k_clean = Canonicalizer::canonicalize(&k.replace('+', " "))
+                .text
+                .into_owned();
+            let v_clean = Canonicalizer::canonicalize(&v.replace('+', " "))
+                .text
+                .into_owned();
             out.push((k_clean, v_clean));
         }
     }
 }
 
-fn collect_json_fields(prefix: &str, val: &serde_json::Value, out: &mut Vec<(String, String)>, depth: usize) {
+fn collect_json_fields(
+    prefix: &str,
+    val: &serde_json::Value,
+    out: &mut Vec<(String, String)>,
+    depth: usize,
+) {
     if depth > 16 || out.len() >= 512 {
         return;
     }
@@ -65,8 +77,10 @@ pub fn inspect_l7(
     user_agent: Option<&str>,
     fields: &[(String, String)],
 ) -> Option<Response> {
-    if let BotVerdict::Blocked { category, matched_token } =
-        BotGuard::default().evaluate_perimeter(user_agent, uri.path())
+    if let BotVerdict::Blocked {
+        category,
+        matched_token,
+    } = BotGuard::default().evaluate_perimeter(user_agent, uri.path())
     {
         return Some(block_json(format!(
             "Blocked automated client ({}: {})",
@@ -80,7 +94,9 @@ pub fn inspect_l7(
     }
     let canon_query = Canonicalizer::canonicalize(raw_query);
     if canon_query.is_evasion_attempt() {
-        return Some(block_json("Nested encoding evasion attempt detected".to_string()));
+        return Some(block_json(
+            "Nested encoding evasion attempt detected".to_string(),
+        ));
     }
     if let Some(det) = SqliTokenizer::inspect(&canon_query.text) {
         return Some(block_json(format!("SQL injection detected ({:?})", det)));
@@ -88,7 +104,9 @@ pub fn inspect_l7(
     for (k, v) in fields {
         let canon = Canonicalizer::canonicalize(v);
         if canon.is_evasion_attempt() {
-            return Some(block_json(format!("Field '{k}': nested encoding evasion detected")));
+            return Some(block_json(format!(
+                "Field '{k}': nested encoding evasion detected"
+            )));
         }
         if let Err(err) = PayloadGuard::inspect_body_field(&canon.text) {
             return Some(block_json(format!("Field '{k}': {}", err.description())));

@@ -26,10 +26,7 @@ pub fn classify_ipv4(v4: Ipv4Addr) -> SsrfVerdict {
 
     // 2. Loopback 127.0.0.0/8 and Unspecified 0.0.0.0/8
     if octets[0] == 127 {
-        return SsrfVerdict::PrivateOrLoopbackIp(
-            IpAddr::V4(v4),
-            "RFC 1122 Loopback (127.0.0.0/8)",
-        );
+        return SsrfVerdict::PrivateOrLoopbackIp(IpAddr::V4(v4), "RFC 1122 Loopback (127.0.0.0/8)");
     }
     if octets[0] == 0 {
         return SsrfVerdict::PrivateOrLoopbackIp(
@@ -48,10 +45,7 @@ pub fn classify_ipv4(v4: Ipv4Addr) -> SsrfVerdict {
 
     // 4. RFC 1918 Private Internals (10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16)
     if octets[0] == 10 {
-        return SsrfVerdict::PrivateOrLoopbackIp(
-            IpAddr::V4(v4),
-            "RFC 1918 Private (10.0.0.0/8)",
-        );
+        return SsrfVerdict::PrivateOrLoopbackIp(IpAddr::V4(v4), "RFC 1918 Private (10.0.0.0/8)");
     }
     if octets[0] == 172 && (16..=31).contains(&octets[1]) {
         return SsrfVerdict::PrivateOrLoopbackIp(
